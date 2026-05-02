@@ -3,21 +3,22 @@
 import { useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
-import { Dumbbell, Save, Calculator } from "lucide-react";
+import { Plus, Target, Dumbbell } from "lucide-react";
 
 export function LogLiftForm() {
   const [exercise, setExercise] = useState("");
-  const [category, setCategory] = useState("Other");
+  const [category, setCategory] = useState("");
   const [weight, setWeight] = useState("");
   const [reps, setReps] = useState("");
   const [loading, setLoading] = useState(false);
 
   const createLog = useMutation(api.logs.createLog);
-  const existingExercises = useQuery(api.logs.getExercises) || [];
+  const existingExercises = useQuery(api.logs.getAllExercises) || [];
+  const existingCategories = useQuery(api.logs.getCategories) || [];
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!exercise || !weight || !reps) return;
+    if (!exercise || !weight || !reps || !category) return;
 
     setLoading(true);
     try {
@@ -31,78 +32,90 @@ export function LogLiftForm() {
       });
       setWeight("");
       setReps("");
-      alert("Lift logged successfully!");
-    } catch (err) {
-      console.error(err);
-      alert("Failed to log lift");
+    } catch (e) {
+      console.error("Archive Failed", e);
     } finally {
       setLoading(false);
     }
   };
 
-  // 1RM Calculation for preview
-  const oneRepMax = weight && reps ? Math.round(parseFloat(weight) * (1 + parseInt(reps) / 30)) : 0;
-
   return (
-    <div className="animate-fade-in">
-      <h1 style={{ fontSize: '32px', marginBottom: '24px' }}>Log a Lift</h1>
-      
-      <form onSubmit={handleSubmit} className="glass-card" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          <label style={{ fontSize: '14px', color: 'rgba(255,255,255,0.6)' }}>Exercise Name</label>
-          <input 
-            list="exercises"
-            className="input-field" 
-            placeholder="e.g. Bench Press" 
-            value={exercise}
-            onChange={(e) => setExercise(e.target.value)}
-            required
-          />
-          <datalist id="exercises">
-            {existingExercises.map(ex => <option key={ex} value={ex} />)}
-          </datalist>
-        </div>
+    <div className="space-y-10 animate-in fade-in duration-500 max-w-md mx-auto">
+      <div className="space-y-4">
+        <h2 className="text-xl font-black uppercase tracking-[0.2em] text-gym-text-primary">Manual Archive Entry</h2>
+        <p className="text-[10px] font-bold text-gym-text-secondary tracking-[0.2em] uppercase italic">Bypassing index flow for rapid logging</p>
+      </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <label style={{ fontSize: '14px', color: 'rgba(255,255,255,0.6)' }}>Weight (kg)</label>
-            <input 
-              type="number" 
-              step="0.5"
-              className="input-field" 
-              placeholder="0" 
-              value={weight}
-              onChange={(e) => setWeight(e.target.value)}
-              required
-            />
+      <form onSubmit={handleSubmit} className="space-y-8">
+        <div className="space-y-6">
+          <div className="space-y-3">
+            <label className="text-[10px] font-black text-gym-text-secondary tracking-[0.3em] uppercase">Drill Name</label>
+            <div className="relative">
+              <input 
+                list="exercises-list"
+                placeholder="E.G. REVERSE CURLS" 
+                value={exercise}
+                onChange={(e) => setExercise(e.target.value.toUpperCase())}
+                className="w-full bg-gym-bg-card border border-white/5 outline-none px-6 py-5 text-[10px] font-bold tracking-[0.3em] uppercase focus:border-white/20 transition-all"
+              />
+              <datalist id="exercises-list">
+                {existingExercises.map(ex => <option key={ex} value={ex} />)}
+              </datalist>
+            </div>
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <label style={{ fontSize: '14px', color: 'rgba(255,255,255,0.6)' }}>Reps</label>
-            <input 
-              type="number" 
-              className="input-field" 
-              placeholder="0" 
-              value={reps}
-              onChange={(e) => setReps(e.target.value)}
-              required
-            />
+
+          <div className="space-y-3">
+            <label className="text-[10px] font-black text-gym-text-secondary tracking-[0.3em] uppercase">Category</label>
+            <div className="relative">
+              <input 
+                list="categories-list"
+                placeholder="E.G. ARM WRESTLING" 
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className="w-full bg-gym-bg-card border border-white/5 outline-none px-6 py-5 text-[10px] font-bold tracking-[0.3em] uppercase focus:border-white/20 transition-all"
+              />
+              <datalist id="categories-list">
+                {existingCategories.map(cat => <option key={cat} value={cat} />)}
+              </datalist>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-[1px] bg-white/5 border border-white/5">
+            <div className="bg-gym-bg-card p-6 space-y-3">
+              <label className="text-[9px] font-black text-gym-text-secondary tracking-[0.2em] uppercase">Weight (KG)</label>
+              <input 
+                type="number"
+                step="0.5"
+                placeholder="0.0"
+                value={weight}
+                onChange={(e) => setWeight(e.target.value)}
+                className="w-full bg-transparent text-2xl font-black font-mono outline-none text-gym-text-primary placeholder:text-white/5"
+              />
+            </div>
+            <div className="bg-gym-bg-card p-6 space-y-3">
+              <label className="text-[9px] font-black text-gym-text-secondary tracking-[0.2em] uppercase">Reps</label>
+              <input 
+                type="number"
+                placeholder="0"
+                value={reps}
+                onChange={(e) => setReps(e.target.value)}
+                className="w-full bg-transparent text-2xl font-black font-mono outline-none text-gym-text-primary placeholder:text-white/5"
+              />
+            </div>
           </div>
         </div>
-
-        {oneRepMax > 0 && (
-          <div style={{ background: 'rgba(59, 130, 246, 0.1)', padding: '12px', borderRadius: '12px', display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <Calculator size={18} color="#3b82f6" />
-            <span style={{ fontSize: '14px' }}>Estimated 1RM: <strong>{oneRepMax} kg</strong></span>
-          </div>
-        )}
 
         <button 
-          type="submit" 
-          className="btn-primary" 
+          type="submit"
           disabled={loading}
-          style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', marginTop: '10px' }}
+          className="w-full btn-minimal py-6 bg-white text-black hover:bg-gym-text-primary border-none text-xs font-black transition-all flex items-center justify-center gap-4"
         >
-          {loading ? "Saving..." : <><Save size={18} /> Save Lift</>}
+          {loading ? "ARCHIVING..." : (
+            <>
+              <Plus size={16} />
+              <span>COMMIT TO ARCHIVE</span>
+            </>
+          )}
         </button>
       </form>
     </div>

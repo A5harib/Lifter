@@ -7,8 +7,11 @@ const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit" });
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
-  title: "LiftLogger | Professional Gym Tracker",
-  description: "Track your lifts, calculate 1RM, and visualize your progress with a premium experience.",
+  title: "LIFT LOG",
+  description: "High-precision strength performance archive and arm-wrestling analytics.",
+  icons: {
+    icon: "/favicon.png",
+  },
 };
 
 export default function RootLayout({

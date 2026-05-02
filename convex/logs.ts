@@ -135,6 +135,22 @@ export const getExercisesByCategory = query({
   },
 });
 
+export const getAllExercises = query({
+  handler: async (ctx) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) return [];
+    const userId = identity.subject;
+
+    const logs = await ctx.db
+      .query("logs")
+      .withIndex("by_user", (q) => q.eq("userId", userId))
+      .collect();
+
+    const exercises = Array.from(new Set(logs.map((l) => l.exercise)));
+    return exercises.sort();
+  },
+});
+
 export const getLogsByDate = query({
   args: { date: v.string() },
   handler: async (ctx, args) => {
