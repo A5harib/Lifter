@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+:root {
+  --background: #0a0a0a;
+  --foreground: #fafafa;
+}
+
+@theme {
+  --color-gym-bg-main: #0a0a0a;
+  --color-gym-bg-card: #111111;
+  --color-gym-bg-input: #1a1a1a;
+  --color-gym-accent: #ffffff;
+  --color-gym-accent-dim: #404040;
+  --color-gym-text-primary: #fafafa;
+  --color-gym-text-secondary: #737373;
+  --color-gym-data-highlight: #e5e5e5;
+  --color-gym-alert: #ef4444;
+  
+  --color-cat-chest: #3b82f6;
+  --color-cat-back: #10b981;
+  --color-cat-legs: #f59e0b;
+  --color-cat-shoulders: #8b5cf6;
+  --color-cat-arms: #ec4899;
+  --color-cat-abs: #ef4444;
+  --color-cat-cardio: #06b6d4;
+  --color-cat-other: #404040;
+
+  --font-sans: var(--font-outfit), ui-sans-serif, system-ui;
+  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular;
+}
+
+@layer base {
+  body {
+    @apply bg-gym-bg-main text-gym-text-primary antialiased selection:bg-white selection:text-black;
+  }
+}
+
+@utility btn-minimal {
+  @apply flex items-center justify-center gap-2 px-6 py-3 rounded-none border border-white/5 bg-gym-bg-card hover:bg-white hover:text-black transition-all duration-200 font-bold uppercase tracking-widest text-[10px];
+}
+
+@utility glass-card {
+  @apply bg-gym-bg-card border border-white/5 rounded-none;
+}
+
+@utility nav-item {
+  @apply flex flex-col items-center gap-1 text-[10px] uppercase tracking-[0.2em] text-gym-text-secondary hover:text-white transition-colors duration-200 font-bold;
+}
+
+@utility nav-item-active {
+  @apply text-white;
+}
+
+/* Custom scrollbar for a sleek look */
+::-webkit-scrollbar {
+  width: 1px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-white/10 hover:bg-white/20;
+}
